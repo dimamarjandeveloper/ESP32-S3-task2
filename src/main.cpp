@@ -14,6 +14,10 @@ int ledDelay = 100;
 bool lastButtonState = HIGH;
 bool lastOutButtonState = HIGH;
 
+bool blinkEnabled = false;
+bool ledOn = false;
+unsigned long lastBlinkTime = 0;
+
 void setup()
 {
     Serial.begin(115200);
@@ -40,19 +44,17 @@ void loop()
         switch (ledSpeedIndex)
         {
         case 0:
-            ledDelay = 300;
-            Serial.println("set to 300");
+            ledDelay = 1000; // перше натискання: повільно
+            Serial.println("set to 1000");
             break;
 
         case 1:
-            ledDelay = 1000;
-            Serial.println("set to 1000");
+            ledDelay = 300; // друге натискання: швидко
+            Serial.println("set to 300");
             break;
         }
 
-        digitalWrite(LED_OUT_15, LOW);
-        delay(ledDelay);
-        digitalWrite(LED_OUT_15, HIGH);
+        blinkEnabled = true;
 
         ledSpeedIndex = (ledSpeedIndex + 1) % 2;
 
@@ -84,6 +86,13 @@ void loop()
         colorIndex = (colorIndex + 1) % 3;
 
         delay(50);
+    }
+
+    if (blinkEnabled && millis() - lastBlinkTime >= (unsigned long)ledDelay)
+    {
+        lastBlinkTime = millis();
+        ledOn = !ledOn;
+        digitalWrite(LED_OUT_15, ledOn ? LOW : HIGH);
     }
 
     lastButtonState = buttonState;
